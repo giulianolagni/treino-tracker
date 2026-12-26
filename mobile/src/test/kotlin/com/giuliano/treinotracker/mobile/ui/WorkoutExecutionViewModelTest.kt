@@ -212,6 +212,53 @@ class WorkoutExecutionViewModelTest : ViewModelTestBase() {
     }
 
     @Test
+    fun `carga decimal com passos de 2,5 e 1,0 permanece exata`() = runTest {
+        pastSession(weightKg = 12.5, reps = 10)
+        val (viewModel, sessionId) = open()
+        val set = viewModel.uiState.value.firstSet().set
+
+        viewModel.increaseWeight(set.id)
+        viewModel.awaitFirstSet { it.set.weightKg == 15.0 }
+        viewModel.selectWeightStep(set.exerciseId, 1.0)
+        viewModel.increaseWeight(set.id)
+        viewModel.awaitFirstSet { it.set.weightKg == 16.0 }
+        viewModel.selectWeightStep(set.exerciseId, 2.5)
+        viewModel.decreaseWeight(set.id)
+        viewModel.awaitFirstSet { it.set.weightKg == 13.5 }
+
+        assertEquals(13.5, repository.getSetsForSession(sessionId).first().weightKg, 0.0)
+    }
+
+    @Test
+    fun `ficha com todos os exercicios arquivados abre vazia e pode ser descartada`() = runTest {
+        val dayId = dayId()
+        repository.observeExercises(dayId).first()
+            .forEach { repository.setExerciseArchived(it.id, true) }
+        val (viewModel, sessionId) = open()
+
+        val state = viewModel.uiState.value
+        assertEquals(emptyList<Any>(), state.exercises)
+        assertEquals(0, state.totalSets)
+        assertEquals(0, state.completedSets)
+
+        viewModel.discardWorkout()
+        viewModel.await { it.isClosed }
+        assertNull(repository.getSession(sessionId))
+    }
+
+    @Test
+    fun `arquivar tudo com o treino em andamento mantem as series na tela`() = runTest {
+        val (viewModel, sessionId) = open()
+        val totalSets = viewModel.uiState.value.totalSets
+        repository.observeExercises(dayId()).first()
+            .forEach { repository.setExerciseArchived(it.id, true) }
+
+        val reopened = viewModelFor(sessionId).await { !it.isLoading }
+
+        assertEquals(totalSets, reopened.totalSets)
+    }
+
+    @Test
     fun `descartar treino apaga a sessao e fecha a tela`() = runTest {
         val (viewModel, sessionId) = open()
 

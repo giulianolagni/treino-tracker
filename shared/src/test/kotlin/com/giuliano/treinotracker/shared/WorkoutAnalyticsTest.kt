@@ -147,4 +147,16 @@ class WorkoutAnalyticsTest {
 
         assertTrue(detectPersonalRecords(current, history).isEmpty())
     }
+
+    @Test
+    fun `ajuste de carga decimal nao acumula erro de ponto flutuante`() {
+        assertEquals(15.0, WorkoutAnalytics.adjustWeight(12.5, 2.5), 0.0)
+        assertEquals(10.0, WorkoutAnalytics.adjustWeight(12.5, -2.5), 0.0)
+        assertEquals(13.5, WorkoutAnalytics.adjustWeight(12.5, 1.0), 0.0)
+        assertEquals(11.5, WorkoutAnalytics.adjustWeight(12.5, -1.0), 0.0)
+        assertEquals(12.5, WorkoutAnalytics.adjustWeight(12.5000000001, 0.0), 0.0)
+        // Somados diretamente, dez passos de 0,1 kg dariam 13.499999999999996.
+        val stepped = (1..10).fold(12.5) { weight, _ -> WorkoutAnalytics.adjustWeight(weight, 0.1) }
+        assertEquals(13.5, stepped, 0.0)
+    }
 }

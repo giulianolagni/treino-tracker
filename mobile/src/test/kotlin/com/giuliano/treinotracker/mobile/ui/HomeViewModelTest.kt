@@ -90,6 +90,23 @@ class HomeViewModelTest : ViewModelTestBase() {
     }
 
     @Test
+    fun `ficha com todos os exercicios arquivados continua destacada e pode ser iniciada`() =
+        runTest {
+            val viewModel = viewModel()
+            val day = days().first { it.dayOfWeek == today }
+            repository.observeExercises(day.id).first()
+                .forEach { repository.setExerciseArchived(it.id, true) }
+
+            assertEquals(day.id, viewModel.awaitState().featuredDay?.id)
+            viewModel.startWorkout(day.id)
+            val sessionId = viewModel.openWorkout.first()
+
+            val state = viewModel.awaitState { it.activeSession != null }
+            assertEquals(sessionId, state.activeSession?.id)
+            assertTrue(repository.getSetsForSession(sessionId).isEmpty())
+        }
+
+    @Test
     fun `iniciar treino cria a sessao e pede para abri-la`() = runTest {
         val viewModel = viewModel()
         val day = days()[1]

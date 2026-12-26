@@ -75,9 +75,6 @@ class WorkoutExecutionViewModel(
     /** Enfileira as escritas, na ordem dos toques. A finalização espera as pendentes. */
     private val writes = Mutex()
 
-    /** Série que disparou o descanso atual. */
-    private var timerSetId: Long? = null
-
     init {
         viewModelScope.launch { load() }
     }
@@ -101,11 +98,9 @@ class WorkoutExecutionViewModel(
         } ?: return@write
         if (saved.isCompleted) {
             val rest = findExercise(saved.exerciseId)?.defaultRestSeconds ?: saved.restSeconds
-            timerSetId = saved.id
-            timer.start(rest, saved.exerciseName)
-        } else if (timerSetId == saved.id) {
-            timerSetId = null
-            timer.skip()
+            timer.start(rest, saved.exerciseName, saved.id)
+        } else {
+            timer.cancelForSet(saved.id)
         }
     }
 

@@ -8,13 +8,17 @@ import kotlinx.coroutines.flow.asStateFlow
 interface RestTimer {
     val state: StateFlow<RestTimerState>
 
-    fun start(durationSeconds: Int, exerciseName: String)
+    /** [triggerSetId] é a série cuja conclusão pediu o descanso, no celular ou no relógio. */
+    fun start(durationSeconds: Int, exerciseName: String, triggerSetId: Long? = null)
 
     fun addSeconds(seconds: Int)
 
     fun subtractSeconds(seconds: Int)
 
     fun skip()
+
+    /** Encerra o descanso somente se ele foi iniciado pela série [setId]. */
+    fun cancelForSet(setId: Long)
 }
 
 /**
@@ -30,7 +34,11 @@ class RestTimerController(
     private val mutableState = MutableStateFlow(machine.state)
     override val state: StateFlow<RestTimerState> = mutableState.asStateFlow()
 
-    override fun start(durationSeconds: Int, exerciseName: String) {
+    /** Série que disparou o descanso atual, mantida até ele ser encerrado ou substituído. */
+    private var triggerSetId: Long? = null
+
+    override fun start(durationSeconds: Int, exerciseName: String, triggerSetId: Long?) {
+        this.triggerSetId = triggerSetId
         mutableState.value = machine.start(durationSeconds, exerciseName)
         if (mutableState.value is RestTimerState.Running) onStarted()
     }
@@ -44,7 +52,12 @@ class RestTimerController(
     }
 
     override fun skip() {
+        triggerSetId = null
         mutableState.value = machine.skip()
+    }
+
+    override fun cancelForSet(setId: Long) {
+        if (triggerSetId == setId) skip()
     }
 
     fun tick() {

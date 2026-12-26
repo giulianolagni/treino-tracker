@@ -75,7 +75,7 @@ class WearCommandHandler(
             .firstOrNull { it.id == saved.exerciseId }
             ?.defaultRestSeconds
             ?: saved.restSeconds
-        withContext(timerContext) { timer.start(rest, saved.exerciseName) }
+        withContext(timerContext) { timer.start(rest, saved.exerciseName, saved.id) }
     }
 
     private suspend fun updateActiveSet(setId: Long, transform: (SetLog) -> SetLog): SetLog? {

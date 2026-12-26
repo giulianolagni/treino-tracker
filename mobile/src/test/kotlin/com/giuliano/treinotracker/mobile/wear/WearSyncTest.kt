@@ -3,6 +3,8 @@ package com.giuliano.treinotracker.mobile.wear
 import com.giuliano.treinotracker.mobile.timer.RestTimerController
 import com.giuliano.treinotracker.mobile.timer.RestTimerState
 import com.giuliano.treinotracker.mobile.ui.ViewModelTestBase
+import com.giuliano.treinotracker.mobile.ui.workout.WorkoutExecutionViewModel
+import com.giuliano.treinotracker.shared.SetLog
 import com.giuliano.treinotracker.shared.WearProtocolConstants
 import com.giuliano.treinotracker.shared.wear.WearActiveSessionState
 import com.giuliano.treinotracker.shared.wear.WearCommand
@@ -11,6 +13,7 @@ import com.giuliano.treinotracker.shared.wear.WearTimerState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -132,6 +135,101 @@ class WearSyncTest : ViewModelTestBase() {
 
         assertEquals(set, repository.getSetsForSession(sessionId).first())
         assertEquals(RestTimerState.Idle, timer.state.value)
+    }
+
+    private fun executionScreen(sessionId: Long) =
+        tracked { WorkoutExecutionViewModel(repository, sessionId, timer) }
+
+    private suspend fun WorkoutExecutionViewModel.awaitSet(
+        setId: Long,
+        predicate: (SetLog) -> Boolean,
+    ) {
+        uiState.first { state ->
+            state.exercises.flatMap { it.sets }.any { it.set.id == setId && predicate(it.set) }
+        }
+    }
+
+    @Test
+    fun `desmarcar no celular a serie concluida pelo relogio cancela o descanso`() = runTest {
+        val handler = handler()
+        handler.handle(WearCommand.StartTodayWorkout)
+        val sessionId = requireNotNull(repository.getActiveSession()).id
+        val setId = repository.getSetsForSession(sessionId).first().id
+        val screen = executionScreen(sessionId)
+        screen.awaitSet(setId) { !it.isCompleted }
+
+        handler.handle(WearCommand.CompleteCurrentSet(setId, 40.0, 8))
+        running()
+        screen.awaitSet(setId) { it.isCompleted }
+        screen.toggleCompleted(setId)
+
+        timer.state.first { it == RestTimerState.Idle }
+        screen.awaitSet(setId) { !it.isCompleted }
+    }
+
+    @Test
+    fun `desmarcar outra serie mantem o descanso iniciado pelo relogio`() = runTest {
+        val handler = handler()
+        handler.handle(WearCommand.StartTodayWorkout)
+        val sessionId = requireNotNull(repository.getActiveSession()).id
+        val (first, second) = repository.getSetsForSession(sessionId).map { it.id }
+        val screen = executionScreen(sessionId)
+        screen.awaitSet(first) { !it.isCompleted }
+
+        screen.toggleCompleted(first)
+        screen.awaitSet(first) { it.isCompleted }
+        timer.state.first { it is RestTimerState.Running }
+        screen.skipRest()
+        handler.handle(WearCommand.CompleteCurrentSet(second, 40.0, 8))
+        val rest = running()
+
+        screen.toggleCompleted(first)
+        // As escritas são enfileiradas: quando esta aparecer, o desmarcar já terminou.
+        screen.adjustReps(second, 1)
+        screen.awaitSet(second) { it.reps == 9 }
+
+        assertEquals(rest, running())
+    }
+
+    @Test
+    fun `carga decimal ajustada pelo relogio nao acumula erro`() = runTest {
+        val handler = handler()
+        handler.handle(WearCommand.StartTodayWorkout)
+        val sessionId = requireNotNull(repository.getActiveSession()).id
+        val setId = repository.getSetsForSession(sessionId).first().id
+        suspend fun weight() = repository.getSetsForSession(sessionId).first().weightKg
+        suspend fun adjust(deltaKg: Double) =
+            handler.handle(WearCommand.AdjustWeight(setId, deltaKg))
+
+        adjust(12.5)
+        adjust(2.5)
+        adjust(1.0)
+        assertEquals(16.0, weight(), 0.0)
+        repeat(3) { adjust(0.1) }
+        assertEquals(16.3, weight(), 0.0)
+
+        handler.handle(WearCommand.CompleteCurrentSet(setId, 12.5000000001, 8))
+        assertEquals(12.5, weight(), 0.0)
+    }
+
+    @Test
+    fun `ficha com todos os exercicios arquivados publica treino sem series`() = runTest {
+        repository.seedIfEmpty()
+        val day = repository.observeWorkoutDays().first().first { it.dayOfWeek == 1 }
+        repository.observeExercises(day.id).first()
+            .forEach { repository.setExerciseArchived(it.id, true) }
+        val manager = manager()
+        manager.start()
+
+        handler().handle(WearCommand.StartTodayWorkout)
+        manager.publishSnapshot()
+
+        val state = session()
+        assertTrue(state.hasActiveSession)
+        assertEquals(day.name, state.workoutDayName)
+        assertNull(state.currentSetId)
+        assertEquals(0, state.totalSetsCount)
+        assertEquals(0, state.completedSetsCount)
     }
 
     @Test
