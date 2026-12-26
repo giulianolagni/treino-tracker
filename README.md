@@ -1,12 +1,20 @@
 # Treino Tracker
 
-Acompanhamento de treinos de musculação para **Android** e **Wear OS**, em português.
+Acompanhamento de treinos de musculação para **Android** e **Wear OS**, em português. Funciona offline
+e o relógio controla o treino junto com o celular.
+
+![Versão](https://img.shields.io/badge/vers%C3%A3o-1.0.0-blue)
+![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
+![Wear OS 3+](https://img.shields.io/badge/Wear%20OS-3%2B-4285F4?logo=wearos&logoColor=white)
+![Kotlin 2.0.21](https://img.shields.io/badge/Kotlin-2.0.21-7F52FF?logo=kotlin&logoColor=white)
+![Jetpack Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?logo=jetpackcompose&logoColor=white)
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/giulianochiochetta)
+
+## Recursos principais
 
 - **Offline-first:** os dados ficam no celular e são a fonte da verdade. Nada depende de internet.
 - **Feito para usar com uma mão:** ajustes de carga e repetições e conclusão de série em poucos toques.
 - **Tema escuro AMOLED:** fundo preto puro.
-
-## Funcionalidades
 
 ### Celular
 
@@ -25,9 +33,10 @@ Inicia o treino do dia, mostra a série atual, ajusta carga e repetições, conc
 descanso (+15s e pular). O relógio **depende do app do celular**: comandos e estado trafegam pela
 Wearable Data Layer API.
 
-## Arquitetura
+## Estrutura e stack
 
-Projeto multi-módulo em Gradle Kotlin DSL, com dependências no Version Catalog
+Kotlin, Jetpack Compose (Material 3 no celular, Wear Compose no relógio), Room, Coroutines/Flow,
+`kotlinx.serialization` e Wearable Data Layer. Projeto multi-módulo em Gradle Kotlin DSL, com dependências no Version Catalog
 (`gradle/libs.versions.toml`).
 
 | Módulo | Tipo | minSdk | Responsabilidade |
@@ -38,7 +47,7 @@ Projeto multi-módulo em Gradle Kotlin DSL, com dependências no Version Catalog
 
 `:mobile` e `:wear` dependem de `:shared` e nunca um do outro.
 
-## Compilação
+## Como compilar e rodar
 
 Requisitos: JDK 17, Android SDK com `platforms;android-35` e `build-tools;34.0.0`, e um
 `local.properties` com `sdk.dir`. Os comandos são para PowerShell, na raiz do projeto.
@@ -234,3 +243,9 @@ Responda com `2xx` para confirmar o recebimento. Exemplo de corpo:
 
 `dayOfWeek` vai de 1 (segunda) a 7 (domingo). `finishedAtEpochMs` nulo indica treino em andamento. A
 importação substitui todos os dados locais, por isso um arquivo incompleto é recusado.
+
+## Apoie o projeto
+
+Se o Treino Tracker ajuda nos seus treinos, considere apoiar o desenvolvimento com um café.
+
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/giulianochiochetta)

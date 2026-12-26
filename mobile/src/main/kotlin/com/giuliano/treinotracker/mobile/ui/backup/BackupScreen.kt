@@ -1,5 +1,8 @@
 package com.giuliano.treinotracker.mobile.ui.backup
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
@@ -28,11 +31,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.giuliano.treinotracker.mobile.R
 import com.giuliano.treinotracker.mobile.ui.Formatters
@@ -154,6 +160,7 @@ fun BackupScreen(viewModel: BackupViewModel) {
                 } ?: stringResource(R.string.backup_never_sent),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            SupportLink(Modifier.align(Alignment.CenterHorizontally).padding(top = 16.dp))
         }
     }
 
@@ -173,6 +180,26 @@ fun BackupScreen(viewModel: BackupViewModel) {
                 }
             },
         )
+    }
+}
+
+/** Link discreto de apoio ao projeto, aberto no navegador do aparelho. */
+@Composable
+private fun SupportLink(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val url = stringResource(R.string.support_url)
+    val noBrowser = stringResource(R.string.support_no_browser)
+    TextButton(
+        onClick = {
+            try {
+                context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
+            } catch (_: ActivityNotFoundException) {
+                Toast.makeText(context, noBrowser, Toast.LENGTH_LONG).show()
+            }
+        },
+        modifier = modifier,
+    ) {
+        Text(stringResource(R.string.support_kofi))
     }
 }
 
