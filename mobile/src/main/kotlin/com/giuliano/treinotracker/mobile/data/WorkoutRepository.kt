@@ -60,6 +60,9 @@ class WorkoutRepository(
             .map { sessions -> sessions.map { it.toModel() } }
             .distinctUntilChanged()
 
+    suspend fun getSession(sessionId: Long): WorkoutSession? =
+        sessionDao.getById(sessionId)?.toModel()
+
     suspend fun getLastCompletedSessionForDay(workoutDayId: Long): WorkoutSession? =
         sessionDao.getLastCompletedSessionForDay(workoutDayId)?.toModel()
 
@@ -145,6 +148,65 @@ class WorkoutRepository(
             toSave
         }
     }
+
+    /**
+     * Grava como linhas não concluídas as séries planejadas dos exercícios que ainda não têm nenhuma
+     * na sessão, preenchidas com a carga e as repetições da última execução. Pode ser chamada a cada
+     * reabertura do treino: o que já existe não é alterado.
+     */
+    suspend fun ensureSetsForSession(sessionId: Long): Unit = database.withTransaction {
+        val session = sessionDao.getById(sessionId)
+        if (session != null && session.finishedAtEpochMs == null) {
+            val started = setLogDao.getSetsForSession(sessionId).map { it.exerciseId }.toSet()
+            exerciseDao.getByWorkoutDay(session.workoutDayId)
+                .filter { it.id !in started }
+                .forEach { exercise ->
+                    val reference = getLastSessionSetsForExercise(exercise.id, sessionId)
+                    for (number in 1..exercise.targetSets) {
+                        val previous = reference.firstOrNull { it.setNumber == number }
+                            ?: reference.lastOrNull()
+                        saveSet(
+                            SetLog(
+                                sessionId = sessionId,
+                                exerciseId = exercise.id,
+                                exerciseName = exercise.name,
+                                setNumber = number,
+                                weightKg = previous?.weightKg ?: 0.0,
+                                reps = previous?.reps ?: exercise.minReps,
+                                restSeconds = exercise.defaultRestSeconds,
+                            ),
+                        )
+                    }
+                }
+        }
+    }
+
+    /** Acrescenta uma série ao exercício, repetindo a carga e as repetições da última. */
+    suspend fun addExtraSet(sessionId: Long, exerciseId: Long): SetLog? = database.withTransaction {
+        val last = setLogDao.getSetsForSession(sessionId)
+            .filter { it.exerciseId == exerciseId }
+            .maxByOrNull { it.setNumber }
+            ?.toModel()
+        last?.let {
+            saveSet(
+                it.copy(
+                    id = 0,
+                    setNumber = it.setNumber + 1,
+                    isCompleted = false,
+                    completedAtEpochMs = null,
+                ),
+            )
+        }
+    }
+
+    /**
+     * Altera uma série a partir do valor gravado, em uma única transação, para que toques em
+     * sequência não se sobrescrevam. Devolve `null` se a série não existir.
+     */
+    suspend fun updateSet(setId: Long, transform: (SetLog) -> SetLog): SetLog? =
+        database.withTransaction {
+            setLogDao.getById(setId)?.let { saveSet(transform(it.toModel())) }
+        }
 
     suspend fun deleteSet(setId: Long): Boolean = setLogDao.deleteById(setId) == 1
 

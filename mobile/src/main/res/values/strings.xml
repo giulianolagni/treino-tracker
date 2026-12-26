@@ -1,4 +1,90 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Treino Tracker</string>
+
+    <string name="tab_home">Início</string>
+    <string name="tab_plans">Fichas</string>
+    <string name="tab_history">Histórico</string>
+    <string name="tab_backup">Backup</string>
+    <string name="plans_coming_soon">Em breve: edição das suas fichas de treino.</string>
+    <string name="history_coming_soon">Em breve: histórico dos treinos concluídos.</string>
+    <string name="backup_coming_soon">Em breve: exportação e restauração dos seus dados.</string>
+
+    <string-array name="weekdays">
+        <item>Segunda-feira</item>
+        <item>Terça-feira</item>
+        <item>Quarta-feira</item>
+        <item>Quinta-feira</item>
+        <item>Sexta-feira</item>
+        <item>Sábado</item>
+        <item>Domingo</item>
+    </string-array>
+
+    <string name="home_resume">Retomar Treino em Andamento</string>
+    <string name="home_today">Hoje · %1$s</string>
+    <string name="home_next">Próximo treino · %1$s</string>
+    <string name="home_start">Iniciar Treino</string>
+    <string name="home_start_short">Iniciar</string>
+    <string name="home_finish_active_first">Finalize o treino em andamento para iniciar outro.</string>
+    <string name="home_last_session">Última sessão</string>
+    <string name="home_no_session">Nenhum treino concluído ainda.</string>
+    <string name="home_last_session_details">%1$s · %2$s · %3$s kg de volume</string>
+    <string name="home_other_days">Outros dias da rotina</string>
+
+    <string name="weight_kg">%1$s kg</string>
+    <plurals name="reps_count">
+        <item quantity="one">%1$d rep</item>
+        <item quantity="other">%1$d reps</item>
+    </plurals>
+    <string name="workout_progress">%1$d de %2$d séries concluídas</string>
+    <string name="workout_exercise_details">%1$s · %2$d a %3$d reps · descanso %4$s</string>
+    <string name="workout_step">Passo</string>
+    <string name="workout_set_number">Série %1$d</string>
+    <string name="workout_last">Última: %1$s kg × %2$d</string>
+    <string name="workout_first_time">Primeira vez</string>
+    <string name="workout_improved">Superou</string>
+    <string name="workout_add_set">Adicionar série extra</string>
+    <string name="workout_check_set">Concluir série %1$d</string>
+    <string name="workout_uncheck_set">Desmarcar série %1$d</string>
+    <string name="workout_decrease_weight">Diminuir carga</string>
+    <string name="workout_increase_weight">Aumentar carga</string>
+    <string name="workout_decrease_reps">Diminuir repetições</string>
+    <string name="workout_increase_reps">Aumentar repetições</string>
+    <string name="workout_finish">Finalizar Treino</string>
+
+    <string name="finish_title">Finalizar treino?</string>
+    <string name="finish_message">As séries concluídas serão salvas no histórico.</string>
+    <string name="finish_confirm">Finalizar</string>
+    <string name="finish_back">Voltar ao treino</string>
+    <string name="discard_title">Descartar treino?</string>
+    <string name="discard_message">Nenhuma série foi concluída, então não há o que salvar.</string>
+    <string name="discard_confirm">Descartar</string>
+
+    <string name="summary_title">Treino concluído</string>
+    <string name="summary_duration">Duração: %1$s</string>
+    <string name="summary_sets">Séries concluídas: %1$d</string>
+    <string name="summary_volume">Volume total: %1$s kg</string>
+    <string name="summary_delta">%1$s de volume em relação à sessão anterior</string>
+    <string name="summary_no_previous">Sem sessão anterior para comparar.</string>
+    <string name="summary_records">Recordes pessoais</string>
+    <string name="summary_no_records">Nenhum recorde novo desta vez.</string>
+    <string name="summary_record_weight">%1$s: carga máxima de %2$s kg (antes %3$s kg)</string>
+    <string name="summary_record_1rm">%1$s: 1RM estimado de %2$s kg (antes %3$s kg)</string>
+    <string name="summary_close">Voltar ao início</string>
+
+    <string name="timer_running">Descanso · %1$s</string>
+    <string name="timer_subtract_15">-15s</string>
+    <string name="timer_add_15">+15s</string>
+    <string name="timer_skip">Pular</string>
+    <string name="timer_notification_title">Descanso em andamento</string>
+    <string name="timer_finished_title">Descanso concluído</string>
+    <string name="timer_finished_text">Hora da próxima série: %1$s</string>
+    <string name="timer_channel_countdown">Contagem do descanso</string>
+    <string name="timer_channel_finished">Fim do descanso</string>
+    <string name="action_ok">OK</string>
+
+    <string name="notifications_title">Acompanhar o descanso</string>
+    <string name="notifications_message">Com as notificações ativadas, você vê a contagem do descanso fora do app e pode somar tempo ou pular por ali.</string>
+    <string name="notifications_allow">Ativar</string>
+    <string name="notifications_later">Agora não</string>
 </resources>
