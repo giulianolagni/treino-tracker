@@ -90,6 +90,16 @@ interface SetLogDao {
     )
     suspend fun getAllCompletedSetsForExercise(exerciseId: Long): List<SetLogEntity>
 
+    /** Séries concluídas de todos os treinos finalizados, na ordem em que aparecem na ficha. */
+    @Query(
+        "SELECT set_logs.* FROM set_logs " +
+            "INNER JOIN workout_sessions ON workout_sessions.id = set_logs.sessionId " +
+            "INNER JOIN exercises ON exercises.id = set_logs.exerciseId " +
+            "WHERE set_logs.isCompleted = 1 AND workout_sessions.finishedAtEpochMs IS NOT NULL " +
+            "ORDER BY set_logs.sessionId, exercises.orderIndex, exercises.id, set_logs.setNumber",
+    )
+    fun observeFinishedSets(): Flow<List<SetLogEntity>>
+
     @Query("SELECT * FROM set_logs ORDER BY sessionId, exerciseId, setNumber")
     suspend fun getAll(): List<SetLogEntity>
 }

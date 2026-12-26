@@ -19,6 +19,16 @@ object Formatters {
         DateTimeFormatter.ofPattern("EEE, d 'de' MMM", locale)
             .format(Instant.ofEpochMilli(epochMs).atZone(zone))
 
+    /** Data curta para eixos, ex.: `05/03`. */
+    fun shortDate(epochMs: Long, zone: ZoneId = ZoneId.systemDefault()): String =
+        DateTimeFormatter.ofPattern("dd/MM", locale)
+            .format(Instant.ofEpochMilli(epochMs).atZone(zone))
+
+    /** Ex.: `05/03/2026 às 18:30`. */
+    fun dateTime(epochMs: Long, zone: ZoneId = ZoneId.systemDefault()): String =
+        DateTimeFormatter.ofPattern("dd/MM/yyyy 'às' HH:mm", locale)
+            .format(Instant.ofEpochMilli(epochMs).atZone(zone))
+
     fun duration(durationMs: Long): String {
         val minutes = durationMs.coerceAtLeast(0) / 60_000
         return if (minutes < 60) {

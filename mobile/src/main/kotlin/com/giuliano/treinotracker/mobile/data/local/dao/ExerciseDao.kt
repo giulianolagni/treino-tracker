@@ -32,6 +32,9 @@ interface ExerciseDao {
     @Query("SELECT * FROM exercises ORDER BY workoutDayId, orderIndex, id")
     suspend fun getAll(): List<ExerciseEntity>
 
+    @Query("SELECT * FROM exercises ORDER BY workoutDayId, orderIndex, id")
+    fun observeAll(): Flow<List<ExerciseEntity>>
+
     @Query("SELECT * FROM exercises WHERE id = :id")
     suspend fun getById(id: Long): ExerciseEntity?
 

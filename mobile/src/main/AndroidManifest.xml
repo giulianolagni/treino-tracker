@@ -6,7 +6,11 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Somente para o envio opcional de backup a um servidor do usuário. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- HTTP sem TLS é permitido porque o servidor é escolhido pelo usuário (rede local/Tailscale)
+         e a configuração de rede do Android não aceita faixas de IP. -->
     <application
         android:name=".TreinoApplication"
         android:allowBackup="true"
@@ -14,7 +18,8 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
-        android:theme="@style/Theme.TreinoTracker">
+        android:theme="@style/Theme.TreinoTracker"
+        android:usesCleartextTraffic="true">
 
         <activity
             android:name=".MainActivity"

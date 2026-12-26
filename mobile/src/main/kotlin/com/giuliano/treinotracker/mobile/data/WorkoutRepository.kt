@@ -9,14 +9,67 @@ import com.giuliano.treinotracker.shared.BackupPayload
 import com.giuliano.treinotracker.shared.BackupSerializer
 import com.giuliano.treinotracker.shared.Exercise
 import com.giuliano.treinotracker.shared.SetLog
+import com.giuliano.treinotracker.shared.WorkoutAnalytics
 import com.giuliano.treinotracker.shared.WorkoutDay
 import com.giuliano.treinotracker.shared.WorkoutSession
+import java.util.Collections
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+
+/** Campos editáveis de uma ficha. */
+data class DayDraft(
+    val name: String,
+    val description: String,
+    val dayOfWeek: Int,
+)
+
+/** Campos editáveis de um exercício. */
+data class ExerciseDraft(
+    val name: String,
+    val muscleGroup: String,
+    val targetSets: Int,
+    val minReps: Int,
+    val maxReps: Int,
+    val restSeconds: Int,
+    val weightIncrementKg: Double,
+)
+
+/** Treino concluído com as séries que foram executadas. */
+data class SessionHistory(
+    val session: WorkoutSession,
+    val sets: List<SetLog>,
+)
+
+/** Desempenho de um exercício em um treino concluído. */
+data class ExerciseSessionStats(
+    val sessionId: Long,
+    val startedAtEpochMs: Long,
+    val maxWeightKg: Double,
+    val estimated1RmKg: Double,
+    val volumeKg: Double,
+)
+
+/** Evolução do exercício, do treino mais antigo para o mais recente. */
+fun List<SessionHistory>.statsForExercise(exerciseId: Long): List<ExerciseSessionStats> =
+    mapNotNull { (session, allSets) ->
+        val sets = allSets.filter { it.exerciseId == exerciseId }
+        if (sets.isEmpty()) {
+            null
+        } else {
+            ExerciseSessionStats(
+                sessionId = session.id,
+                startedAtEpochMs = session.startedAtEpochMs,
+                maxWeightKg = sets.maxOf { it.weightKg },
+                estimated1RmKg = sets.maxOf { WorkoutAnalytics.estimate1RM(it.weightKg, it.reps) },
+                volumeKg = WorkoutAnalytics.calculateSessionVolume(sets),
+            )
+        }
+    }.sortedWith(compareBy({ it.startedAtEpochMs }, { it.sessionId }))
 
 /** Fonte única dos dados do app. Tudo fica no banco local, sem depender de rede. */
 class WorkoutRepository(
@@ -46,6 +99,128 @@ class WorkoutRepository(
         exerciseDao.observeByWorkoutDay(workoutDayId, includeArchived)
             .map { exercises -> exercises.map { it.toModel() } }
             .distinctUntilChanged()
+
+    fun observeAllExercises(): Flow<List<Exercise>> =
+        exerciseDao.observeAll()
+            .map { exercises -> exercises.map { it.toModel() } }
+            .distinctUntilChanged()
+
+    // Gestão das fichas
+
+    /** Cria a ficha no fim da lista e devolve o seu id. */
+    suspend fun createDay(draft: DayDraft): Long = database.withTransaction {
+        val order = (dayDao.getAll().maxOfOrNull { it.orderIndex } ?: -1) + 1
+        val day = WorkoutDay(
+            dayOfWeek = draft.dayOfWeek,
+            name = draft.name.trim(),
+            description = draft.description.trim(),
+            orderIndex = order,
+        )
+        dayDao.insert(day.toEntity())
+    }
+
+    suspend fun updateDay(dayId: Long, draft: DayDraft): Unit = database.withTransaction {
+        dayDao.getById(dayId)?.let {
+            dayDao.update(
+                it.copy(
+                    dayOfWeek = draft.dayOfWeek,
+                    name = draft.name.trim(),
+                    description = draft.description.trim(),
+                ),
+            )
+        }
+    }
+
+    suspend fun setDayActive(dayId: Long, isActive: Boolean): Unit = database.withTransaction {
+        dayDao.getById(dayId)?.let { dayDao.update(it.copy(isActive = isActive)) }
+    }
+
+    /** Troca a ficha de lugar com a vizinha: [offset] -1 sobe e 1 desce. */
+    suspend fun moveDay(dayId: Long, offset: Int): Unit = database.withTransaction {
+        val ids = dayDao.getAll().map { it.id }.toMutableList()
+        val from = ids.indexOf(dayId)
+        val to = from + offset
+        if (from >= 0 && to in ids.indices) {
+            Collections.swap(ids, from, to)
+            dayDao.reorder(ids)
+        }
+    }
+
+    /** Cria o exercício no fim da ficha e devolve o seu id. */
+    suspend fun createExercise(dayId: Long, draft: ExerciseDraft): Long = database.withTransaction {
+        exerciseDao.insert(
+            Exercise(
+                workoutDayId = dayId,
+                name = draft.name.trim(),
+                muscleGroup = draft.muscleGroup.trim(),
+                targetSets = draft.targetSets,
+                minReps = draft.minReps,
+                maxReps = draft.maxReps,
+                defaultRestSeconds = draft.restSeconds,
+                weightIncrementKg = draft.weightIncrementKg,
+                orderIndex = nextExerciseOrder(dayId),
+            ).toEntity(),
+        )
+    }
+
+    /** Altera o exercício. Séries já registradas mantêm o nome que tinham. */
+    suspend fun updateExercise(exerciseId: Long, draft: ExerciseDraft): Unit =
+        database.withTransaction {
+            exerciseDao.getById(exerciseId)?.let {
+                exerciseDao.update(
+                    it.copy(
+                        name = draft.name.trim(),
+                        muscleGroup = draft.muscleGroup.trim(),
+                        targetSets = draft.targetSets,
+                        minReps = draft.minReps,
+                        maxReps = draft.maxReps,
+                        defaultRestSeconds = draft.restSeconds,
+                        weightIncrementKg = draft.weightIncrementKg,
+                    ),
+                )
+            }
+        }
+
+    /** Arquivar tira o exercício da ficha sem apagar o histórico; ao voltar, ele vai para o fim. */
+    suspend fun setExerciseArchived(exerciseId: Long, isArchived: Boolean): Unit =
+        database.withTransaction {
+            val exercise = exerciseDao.getById(exerciseId)
+            if (exercise != null && exercise.isArchived != isArchived) {
+                val order = if (isArchived) {
+                    exercise.orderIndex
+                } else {
+                    nextExerciseOrder(exercise.workoutDayId)
+                }
+                exerciseDao.update(exercise.copy(isArchived = isArchived, orderIndex = order))
+            }
+        }
+
+    /** Troca o exercício de lugar com o vizinho não arquivado: [offset] -1 sobe e 1 desce. */
+    suspend fun moveExercise(exerciseId: Long, offset: Int): Unit = database.withTransaction {
+        val exercise = exerciseDao.getById(exerciseId) ?: return@withTransaction
+        val all = exerciseDao.getByWorkoutDay(exercise.workoutDayId, includeArchived = true)
+        val visible = all.filterNot { it.isArchived }.map { it.id }
+        val from = visible.indexOf(exerciseId)
+        val neighbor = visible.getOrNull(from + offset)
+        if (from >= 0 && neighbor != null) {
+            val ids = all.map { it.id }.toMutableList()
+            Collections.swap(ids, ids.indexOf(exerciseId), ids.indexOf(neighbor))
+            exerciseDao.reorder(ids)
+        }
+    }
+
+    private suspend fun nextExerciseOrder(dayId: Long): Int =
+        (exerciseDao.getByWorkoutDay(dayId, includeArchived = true)
+            .maxOfOrNull { it.orderIndex } ?: -1) + 1
+
+    // Histórico
+
+    /** Treinos concluídos, do mais recente para o mais antigo. */
+    fun observeSessionHistory(): Flow<List<SessionHistory>> =
+        combine(observeCompletedSessions(), setLogDao.observeFinishedSets()) { sessions, sets ->
+            val bySession = sets.map { it.toModel() }.groupBy { it.sessionId }
+            sessions.map { SessionHistory(it, bySession[it.id].orEmpty()) }
+        }.distinctUntilChanged()
 
     // Sessões
 

@@ -6,9 +6,6 @@
     <string name="tab_plans">Fichas</string>
     <string name="tab_history">Histórico</string>
     <string name="tab_backup">Backup</string>
-    <string name="plans_coming_soon">Em breve: edição das suas fichas de treino.</string>
-    <string name="history_coming_soon">Em breve: histórico dos treinos concluídos.</string>
-    <string name="backup_coming_soon">Em breve: exportação e restauração dos seus dados.</string>
 
     <string-array name="weekdays">
         <item>Segunda-feira</item>
@@ -87,4 +84,90 @@
     <string name="notifications_message">Com as notificações ativadas, você vê a contagem do descanso fora do app e pode somar tempo ou pular por ali.</string>
     <string name="notifications_allow">Ativar</string>
     <string name="notifications_later">Agora não</string>
+
+    <string name="action_save">Salvar</string>
+    <string name="action_cancel">Cancelar</string>
+
+    <string name="plans_new_day">Nova ficha</string>
+    <string name="plans_edit_day">Editar ficha</string>
+    <string name="plans_expand">Ver exercícios</string>
+    <string name="plans_collapse">Recolher</string>
+    <string name="plans_inactive">%1$s · Desativada</string>
+    <string name="plans_activate">Reativar</string>
+    <string name="plans_deactivate">Desativar</string>
+    <string name="plans_no_exercises">Esta ficha ainda não tem exercícios.</string>
+    <string name="plans_new_exercise">Adicionar exercício</string>
+    <string name="plans_edit_exercise">Editar exercício</string>
+    <string name="plans_archive">Arquivar exercício</string>
+    <string name="plans_restore">Restaurar</string>
+    <string name="plans_show_archived">Ver arquivados (%1$d)</string>
+    <string name="plans_hide_archived">Ocultar arquivados (%1$d)</string>
+    <string name="plans_move_up">Subir</string>
+    <string name="plans_move_down">Descer</string>
+    <string name="plans_exercise_details">%1$s · %2$d × %3$d a %4$d reps · descanso %5$s · passo %6$s kg</string>
+
+    <string name="field_name">Nome</string>
+    <string name="field_description">Descrição</string>
+    <string name="field_weekday">Dia da semana</string>
+    <string name="field_muscle_group">Grupo muscular</string>
+    <string name="field_target_sets">Séries</string>
+    <string name="field_min_reps">Mínimo de reps</string>
+    <string name="field_max_reps">Máximo de reps</string>
+    <string name="field_rest">Descanso (segundos)</string>
+    <string name="field_increment">Incremento de carga</string>
+    <string name="error_name_required">Informe o nome.</string>
+    <string name="error_group_required">Informe o grupo muscular.</string>
+    <string name="error_sets">Use de 1 a 20 séries.</string>
+    <string name="error_reps">Revise as repetições: o mínimo é 1 e o máximo não pode ser menor que ele.</string>
+    <string name="error_rest">Use um descanso de 0 a 3600 segundos.</string>
+
+    <plurals name="sets_count">
+        <item quantity="one">%1$d série</item>
+        <item quantity="other">%1$d séries</item>
+    </plurals>
+    <string name="history_sessions">Sessões</string>
+    <string name="history_evolution">Evolução</string>
+    <string name="history_empty">Seus treinos concluídos vão aparecer aqui.</string>
+    <string name="history_session_details">%1$s · %2$s kg de volume · %3$s</string>
+    <string name="history_back">Voltar ao histórico</string>
+    <string name="history_no_sets">Nenhuma série concluída neste treino.</string>
+    <string name="history_set">Série %1$d: %2$s kg × %3$s</string>
+    <string name="history_no_exercises">Cadastre um exercício para acompanhar a evolução.</string>
+    <string name="history_option">%1$s · %2$s</string>
+    <string name="history_option_archived">%1$s · %2$s (arquivado)</string>
+    <string name="history_not_enough">Conclua este exercício em pelo menos 2 treinos para ver o gráfico.</string>
+    <string name="history_record">Recorde: %1$s kg em %2$s</string>
+    <string name="history_chart_description">Gráfico de %1$s de %2$s em %3$d treinos, de %4$s kg a %5$s kg.</string>
+    <string name="metric_max_weight">Carga Máxima</string>
+    <string name="metric_1rm">1RM Estimado</string>
+    <string name="metric_volume">Volume Total</string>
+
+    <string name="backup_local_title">Backup local</string>
+    <string name="backup_local_description">Salve todos os seus dados em um arquivo ou restaure um backup anterior.</string>
+    <string name="backup_export">Exportar Backup JSON</string>
+    <string name="backup_import">Importar Backup JSON</string>
+    <string name="backup_import_title">Substituir os dados?</string>
+    <string name="backup_import_warning">Fichas, histórico e o treino em andamento serão substituídos pelo conteúdo do arquivo. Não dá para desfazer.</string>
+    <string name="backup_import_confirm">Substituir</string>
+    <string name="backup_remote_title">Servidor próprio (opcional)</string>
+    <string name="backup_remote_description">Envie o backup para um endereço seu, como um servidor na rede Tailscale. Com http://, o token e os dados vão sem criptografia do próprio app.</string>
+    <string name="backup_url">URL do endpoint</string>
+    <string name="backup_url_example">http://100.x.y.z:8080/backup</string>
+    <string name="backup_token">Token (opcional)</string>
+    <string name="backup_test">Testar Conexão</string>
+    <string name="backup_send">Enviar Backup Agora</string>
+    <string name="backup_last_success">Último envio: %1$s</string>
+    <string name="backup_never_sent">Nenhum envio realizado ainda.</string>
+    <string name="backup_exported">Backup exportado com sucesso.</string>
+    <string name="backup_export_failed">Não foi possível salvar o arquivo.</string>
+    <string name="backup_imported">Backup restaurado com sucesso.</string>
+    <string name="backup_import_invalid">Arquivo inválido, corrompido ou de versão não suportada. Seus dados não foram alterados.</string>
+    <string name="backup_import_unreadable">Não foi possível ler o arquivo. Seus dados não foram alterados.</string>
+    <string name="backup_import_inconsistent">O backup tem dados inconsistentes. Seus dados não foram alterados.</string>
+    <string name="backup_invalid_url">Informe uma URL válida, começando com http:// ou https://.</string>
+    <string name="backup_connection_ok">Conexão bem-sucedida.</string>
+    <string name="backup_sent">Backup enviado com sucesso.</string>
+    <string name="backup_unauthorized">O servidor recusou o token.</string>
+    <string name="backup_http_error">O servidor respondeu com o erro %1$d.</string>
+    <string name="backup_network_error">Não foi possível conectar. Verifique a rede, o endereço e o token.</string>
 </resources>

@@ -42,7 +42,11 @@ class MainActivity : ComponentActivity() {
         setContent {
             TreinoTrackerTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    TreinoNavHost(app.repository, app.restTimer)
+                    TreinoNavHost(
+                        repository = app.repository,
+                        restTimer = app.restTimer,
+                        createBackupViewModel = app::createBackupViewModel,
+                    )
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                         NotificationPermissionPrompt()
                     }

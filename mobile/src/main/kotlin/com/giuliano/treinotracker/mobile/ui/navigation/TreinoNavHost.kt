@@ -2,24 +2,19 @@ package com.giuliano.treinotracker.mobile.ui.navigation
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -34,8 +29,14 @@ import androidx.navigation.navArgument
 import com.giuliano.treinotracker.mobile.R
 import com.giuliano.treinotracker.mobile.data.WorkoutRepository
 import com.giuliano.treinotracker.mobile.timer.RestTimer
+import com.giuliano.treinotracker.mobile.ui.backup.BackupScreen
+import com.giuliano.treinotracker.mobile.ui.backup.BackupViewModel
+import com.giuliano.treinotracker.mobile.ui.history.HistoryScreen
+import com.giuliano.treinotracker.mobile.ui.history.HistoryViewModel
 import com.giuliano.treinotracker.mobile.ui.home.HomeScreen
 import com.giuliano.treinotracker.mobile.ui.home.HomeViewModel
+import com.giuliano.treinotracker.mobile.ui.plans.PlansScreen
+import com.giuliano.treinotracker.mobile.ui.plans.PlansViewModel
 import com.giuliano.treinotracker.mobile.ui.workout.WorkoutExecutionScreen
 import com.giuliano.treinotracker.mobile.ui.workout.WorkoutExecutionViewModel
 
@@ -54,7 +55,11 @@ private const val WORKOUT_ROUTE = "workout/{sessionId}"
 private const val SESSION_ID = "sessionId"
 
 @Composable
-fun TreinoNavHost(repository: WorkoutRepository, restTimer: RestTimer) {
+fun TreinoNavHost(
+    repository: WorkoutRepository,
+    restTimer: RestTimer,
+    createBackupViewModel: () -> BackupViewModel,
+) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -100,9 +105,27 @@ fun TreinoNavHost(repository: WorkoutRepository, restTimer: RestTimer) {
                     },
                 )
             }
-            composable(Tab.PLANS.route) { ComingSoon(R.string.plans_coming_soon) }
-            composable(Tab.HISTORY.route) { ComingSoon(R.string.history_coming_soon) }
-            composable(Tab.BACKUP.route) { ComingSoon(R.string.backup_coming_soon) }
+            composable(Tab.PLANS.route) {
+                PlansScreen(
+                    viewModel = viewModel(
+                        factory = viewModelFactory { initializer { PlansViewModel(repository) } },
+                    ),
+                )
+            }
+            composable(Tab.HISTORY.route) {
+                HistoryScreen(
+                    viewModel = viewModel(
+                        factory = viewModelFactory { initializer { HistoryViewModel(repository) } },
+                    ),
+                )
+            }
+            composable(Tab.BACKUP.route) {
+                BackupScreen(
+                    viewModel = viewModel(
+                        factory = viewModelFactory { initializer { createBackupViewModel() } },
+                    ),
+                )
+            }
             composable(
                 route = WORKOUT_ROUTE,
                 arguments = listOf(navArgument(SESSION_ID) { type = NavType.LongType }),
@@ -120,16 +143,5 @@ fun TreinoNavHost(repository: WorkoutRepository, restTimer: RestTimer) {
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun ComingSoon(@StringRes description: Int) {
-    Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
-        Text(
-            stringResource(description),
-            style = MaterialTheme.typography.titleMedium,
-            textAlign = TextAlign.Center,
-        )
     }
 }
