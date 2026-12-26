@@ -1,0 +1,37 @@
+# Prompts do orquestrador
+.agy_prompt.md
+
+# Assinatura e segredos (NUNCA versionar)
+*.jks
+*.keystore
+keystore/
+keystore.properties
+
+# Configuração local da máquina
+local.properties
+
+# Gradle / Kotlin
+.gradle/
+build/
+.kotlin/
+*.hprof
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+captures/
+.cxx/
+.externalNativeBuild/
+
+# Artefatos gerados
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+output-metadata.json
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+*.log
