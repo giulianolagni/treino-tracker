@@ -1,6 +1,7 @@
 package com.giuliano.treinotracker.shared
 
 import kotlin.math.abs
+import kotlin.math.roundToLong
 
 /** Cálculos puros de desempenho, usados pelo celular e pelo relógio. */
 object WorkoutAnalytics {
@@ -12,6 +13,10 @@ object WorkoutAnalytics {
     const val MIN_REPS_RATIO_AFTER_LOAD_INCREASE: Double = 0.6
 
     private const val TOLERANCE = 1e-6
+
+    /** Soma [deltaKg] à carga, sem ficar negativa e com duas casas decimais. */
+    fun adjustWeight(weightKg: Double, deltaKg: Double): Double =
+        ((weightKg + deltaKg).coerceAtLeast(0.0) * 100).roundToLong() / 100.0
 
     /** 1RM estimado pela fórmula de Epley. */
     fun estimate1RM(weightKg: Double, reps: Int): Double = when {

@@ -1,4 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Treino Tracker</string>
+
+    <string name="phone_connected">Celular conectado</string>
+    <string name="phone_waiting">Aguardando celular</string>
+    <string name="syncing">Sincronizando…</string>
+    <string name="no_workout">Nenhum treino cadastrado</string>
+    <string name="start_workout">Iniciar Treino</string>
+    <string name="send_failed">Falha ao falar com o celular</string>
+
+    <string name="preparing_workout">Preparando o treino…</string>
+    <string name="all_sets_done">Séries concluídas. Finalize no celular.</string>
+    <string name="set_position">Série %1$d/%2$d</string>
+    <string name="previous_set">Última: %1$s kg × %2$d</string>
+    <string name="first_time">1ª vez</string>
+    <string name="weight_value">%1$s kg</string>
+    <plurals name="reps_value">
+        <item quantity="one">%1$d rep</item>
+        <item quantity="other">%1$d reps</item>
+    </plurals>
+    <string name="decrease_weight">Diminuir carga</string>
+    <string name="increase_weight">Aumentar carga</string>
+    <string name="decrease_reps">Diminuir repetições</string>
+    <string name="increase_reps">Aumentar repetições</string>
+    <string name="complete_set">Concluir Série</string>
+
+    <string name="add_15">+15s</string>
+    <string name="skip">Pular</string>
 </resources>

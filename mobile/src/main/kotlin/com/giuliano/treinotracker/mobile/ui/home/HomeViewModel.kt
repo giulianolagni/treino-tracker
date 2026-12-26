@@ -6,6 +6,7 @@ import com.giuliano.treinotracker.mobile.data.WorkoutRepository
 import com.giuliano.treinotracker.shared.WorkoutAnalytics
 import com.giuliano.treinotracker.shared.WorkoutDay
 import com.giuliano.treinotracker.shared.WorkoutSession
+import com.giuliano.treinotracker.shared.suggestedFor
 import java.time.LocalDate
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -51,7 +52,7 @@ class HomeViewModel(
         today,
     ) { days, active, completed, dayOfWeek ->
         val activeDays = days.filter { it.isActive }
-        val featured = activeDays.minByOrNull { (it.dayOfWeek - dayOfWeek + 7) % 7 }
+        val featured = days.suggestedFor(dayOfWeek)
         HomeUiState(
             isLoading = false,
             featuredDay = featured,

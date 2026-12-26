@@ -38,6 +38,19 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Cronômetro de descanso entre séries de musculação, iniciado pelo usuário" />
         </service>
+
+        <!-- Comandos enviados pelo app do relógio. -->
+        <service
+            android:name=".wear.MobileWearListenerService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data
+                    android:host="*"
+                    android:pathPrefix="/treino/cmd/"
+                    android:scheme="wear" />
+            </intent-filter>
+        </service>
     </application>
 
 </manifest>

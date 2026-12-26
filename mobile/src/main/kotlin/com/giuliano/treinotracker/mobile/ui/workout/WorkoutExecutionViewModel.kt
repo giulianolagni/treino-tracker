@@ -11,7 +11,6 @@ import com.giuliano.treinotracker.shared.ProgressionStatus
 import com.giuliano.treinotracker.shared.SetLog
 import com.giuliano.treinotracker.shared.WorkoutAnalytics
 import com.giuliano.treinotracker.shared.WorkoutSession
-import kotlin.math.roundToLong
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -221,8 +220,7 @@ class WorkoutExecutionViewModel(
             val step = selectedSteps.value[set.exerciseId]
                 ?: findExercise(set.exerciseId)?.weightIncrementKg
                 ?: DEFAULT_STEP_KG
-            val weight = (set.weightKg + direction * step).coerceAtLeast(0.0)
-            set.copy(weightKg = (weight * 100).roundToLong() / 100.0)
+            set.copy(weightKg = WorkoutAnalytics.adjustWeight(set.weightKg, direction * step))
         }
     }
 
