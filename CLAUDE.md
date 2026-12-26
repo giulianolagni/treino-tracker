@@ -28,8 +28,9 @@ entre os apps em dispositivos reais, e a falha é silenciosa: o projeto compila 
 
 - Os `namespace` são diferentes de propósito; o `applicationId` não pode ser.
 - Não adicione `applicationIdSuffix` (nem em build types, nem em flavors) a só um dos módulos.
-- A assinatura de release ainda não está configurada. Ao configurá-la, os dois módulos devem ler o
-  mesmo `keystore.properties`. Keystore e senhas nunca vão para o git.
+- A assinatura de release dos dois módulos vem do mesmo `keystore.properties` (ou das variáveis
+  `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` e `KEY_PASSWORD`). Sem keystore, o build de release
+  cai na chave de debug, só para CI; não distribua esses APKs. Keystore e senhas nunca vão para o git.
 - Em debug, os dois APKs precisam ser gerados na mesma máquina (mesma `debug.keystore`).
 - O `versionCode` do `:wear` usa a faixa `1_000_000+`, porque a Play Store exige códigos únicos entre
   os artefatos do mesmo pacote. Incremente os dois a cada release.

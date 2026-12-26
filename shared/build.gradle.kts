@@ -10,6 +10,7 @@ android {
 
     defaultConfig {
         minSdk = 26
+        consumerProguardFiles("consumer-rules.pro")
     }
 
     // Em bibliotecas, o targetSdk é declarado apenas para testes e lint.
