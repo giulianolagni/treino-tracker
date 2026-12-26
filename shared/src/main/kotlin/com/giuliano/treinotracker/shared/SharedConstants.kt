@@ -7,7 +7,4 @@ object SharedConstants {
      * Deve ser incrementada quando o formato das mensagens mudar de forma incompatível.
      */
     const val PROTOCOL_VERSION: Int = 1
-
-    /** Prefixo dos caminhos usados na Wearable Data Layer API. */
-    const val DATA_LAYER_PATH_PREFIX: String = "/treinotracker"
 }

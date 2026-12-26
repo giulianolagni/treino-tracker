@@ -33,7 +33,8 @@ entre os apps em dispositivos reais, e a falha é silenciosa: o projeto compila 
 - Em debug, os dois APKs precisam ser gerados na mesma máquina (mesma `debug.keystore`).
 - O `versionCode` do `:wear` usa a faixa `1_000_000+`, porque a Play Store exige códigos únicos entre
   os artefatos do mesmo pacote. Incremente os dois a cada release.
-- Constantes de protocolo e caminhos da Data Layer ficam em `:shared` (`SharedConstants.kt`).
+- Caminhos e capabilities da Data Layer ficam em `:shared` (`WearProtocolConstants.kt`); a versão do
+  protocolo, em `SharedConstants.kt`.
   Mudanças incompatíveis no formato das mensagens incrementam `PROTOCOL_VERSION`.
 
 ## Convenções de código
