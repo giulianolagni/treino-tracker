@@ -3,6 +3,7 @@
 Acompanhamento de treinos de musculação para **Android** e **Wear OS**, em português. Funciona offline
 e o relógio controla o treino junto com o celular.
 
+[![CI](https://github.com/giulianolagni/treino-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/giulianolagni/treino-tracker/actions/workflows/ci.yml)
 ![Versão](https://img.shields.io/badge/vers%C3%A3o-1.0.0-blue)
 ![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
 ![Wear OS 3+](https://img.shields.io/badge/Wear%20OS-3%2B-4285F4?logo=wearos&logoColor=white)
@@ -243,6 +244,10 @@ Responda com `2xx` para confirmar o recebimento. Exemplo de corpo:
 
 `dayOfWeek` vai de 1 (segunda) a 7 (domingo). `finishedAtEpochMs` nulo indica treino em andamento. A
 importação substitui todos os dados locais, por isso um arquivo incompleto é recusado.
+
+## Histórico de versões
+
+Veja o [CHANGELOG.md](CHANGELOG.md).
 
 ## Apoie o projeto
 
