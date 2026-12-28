@@ -1,0 +1,21 @@
+# Caminhos em que um erro custa caro. Vale a última regra que casar.
+/.github/ @giulianolagni
+/.claude/ @giulianolagni
+/scripts/check.sh @giulianolagni
+/CLAUDE.md @giulianolagni
+/REVIEW.md @giulianolagni
+
+# Build, assinatura e R8
+*.gradle.kts @giulianolagni
+*.pro @giulianolagni
+/gradle.properties @giulianolagni
+/gradle/ @giulianolagni
+AndroidManifest.xml @giulianolagni
+
+# Banco, backup e protocolo do relógio
+/mobile/schemas/ @giulianolagni
+/mobile/src/main/kotlin/com/giuliano/treinotracker/mobile/data/ @giulianolagni
+/mobile/src/main/kotlin/com/giuliano/treinotracker/mobile/backup/ @giulianolagni
+/mobile/src/main/kotlin/com/giuliano/treinotracker/mobile/wear/ @giulianolagni
+/shared/src/main/ @giulianolagni
+/wear/src/main/kotlin/com/giuliano/treinotracker/wear/data/ @giulianolagni
