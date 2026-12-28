@@ -26,5 +26,12 @@ jobs:
           java-version: "17"
           cache: gradle
 
-      - name: Testes unitários, lint e build de debug
-        run: ./gradlew testDebugUnitTest lintDebug :shared:assemble :mobile:assembleDebug :wear:assembleDebug --stacktrace
+      - name: Checagens do repo e testes unitários
+        run: bash scripts/check.sh
+
+      - name: Lint e build de debug
+        run: ./gradlew lintDebug :shared:assemble :mobile:assembleDebug :wear:assembleDebug --stacktrace
+
+      # Sem keystore, assina com a chave de debug. Serve para pegar erros do R8, não para distribuir.
+      - name: Build de release (R8)
+        run: ./gradlew :mobile:assembleRelease :wear:assembleRelease --stacktrace
