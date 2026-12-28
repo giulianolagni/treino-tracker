@@ -1,64 +1,65 @@
 # Treino Tracker
 
-App offline-first de treinos de musculação, em PT-BR, para Android (`:mobile`) e Wear OS (`:wear`), com
-código comum em `:shared`. Os dois apps dependem de `:shared` e nunca um do outro.
+Offline-first strength training app, with a Brazilian Portuguese UI, for Android (`:mobile`) and Wear OS
+(`:wear`). Shared code lives in `:shared`. Both apps depend on `:shared` and never on each other.
 
-## Comandos
+## Commands
 
-Em Windows (PowerShell), troque `./gradlew` por `.\gradlew.bat`.
+On Windows (PowerShell), replace `./gradlew` with `.\gradlew.bat`.
 
 ```bash
-bash scripts/check.sh                  # checagens do repo + testes unitários
-./gradlew :mobile:testDebugUnitTest    # só um módulo
+bash scripts/check.sh                  # repo checks + unit tests
+./gradlew :mobile:testDebugUnitTest    # a single module
 ./gradlew lintDebug :mobile:assembleDebug :wear:assembleDebug
 ```
 
-O CI também roda lint e os builds de debug e de release. Use JDK 17, como o CI. No Windows, se o `clean`
-falhar com `Unable to delete directory`, rode `.\gradlew.bat --stop` antes: o daemon segura os JARs.
+CI also runs lint and the debug and release builds. Use JDK 17, as CI does. On Windows, if `clean` fails
+with `Unable to delete directory`, run `.\gradlew.bat --stop` first: the daemon keeps the JARs locked.
 
-## Definição de pronto
+## Definition of done
 
-- `bash scripts/check.sh` passa. Mudanças em recursos, manifestos ou Gradle também passam no lint e nos
-  builds de debug, que o script não roda.
-- Comportamento novo ou corrigido tem teste.
-- O que só dá para provar em aparelho real (sincronização com o relógio, atualização por cima da
-  v1.0.0) é informado como não verificado.
+- `bash scripts/check.sh` passes. Changes to resources, manifests or Gradle files also pass lint and the
+  debug builds, which the script does not run.
+- New or fixed behavior has a test.
+- Anything that only a real device can prove (watch sync, upgrading over v1.0.0) is reported as not
+  verified.
 
 ## Wearable Data Layer
 
-O Google Play Services só entrega dados entre apps com o mesmo `applicationId`
-(`com.giuliano.treinotracker`) e a mesma assinatura. Se um deles divergir, tudo compila e a
-sincronização falha em silêncio.
+Google Play Services only delivers data between apps with the same `applicationId`
+(`com.giuliano.treinotracker`) and the same signature. If either differs, everything compiles and sync
+fails silently.
 
-- Os `namespace` são diferentes de propósito; o `applicationId` não pode ser. Não use
+- The `namespace` values differ on purpose; the `applicationId` values cannot. Do not use
   `applicationIdSuffix`.
-- A assinatura de release dos dois vem do mesmo `keystore.properties` ou das variáveis `KEYSTORE_*` e
-  `KEY_*`. Sem keystore, o release cai na chave de debug: serve para CI, não para distribuir, porque
-  não atualiza o app já instalado.
-- Em debug, gere os dois APKs na mesma máquina, pois cada uma tem sua `debug.keystore`.
-- O `versionCode` do `:wear` usa a faixa `1_000_000+`, porque a Play Store exige códigos únicos no mesmo
-  pacote. Incremente os dois a cada release.
-- Caminhos e capabilities ficam em `WearProtocolConstants.kt`. Celular e relógio atualizam em momentos
-  diferentes, então mudança incompatível nas mensagens incrementa `PROTOCOL_VERSION`.
+- Both release builds are signed from the same `keystore.properties` or the `KEYSTORE_*` and `KEY_*`
+  variables. Without a keystore, release falls back to the debug key: fine for CI, but not for
+  distribution, because it cannot update an installed app.
+- Build both debug APKs on the same machine, since each machine has its own `debug.keystore`.
+- The `:wear` `versionCode` uses the `1_000_000+` range because the Play Store requires unique codes
+  within a package. Increment both on every release.
+- Paths and capabilities live in `WearProtocolConstants.kt`. Phone and watch update at different times,
+  so an incompatible message change increments `PROTOCOL_VERSION`.
 
-## Banco de dados (Room)
+## Database (Room)
 
-A v1.0.0 já está instalada com o schema 1, e o celular guarda a única cópia do histórico
-(`allowBackup="false"`). Uma mudança de entidade sem migração passa nos testes, que criam o banco do
-zero, e derruba o app na atualização. Por isso:
+v1.0.0 is already installed with schema 1, and the phone holds the only copy of the workout history
+(`allowBackup="false"`). An entity change without a migration passes the tests, which create the database
+from scratch, and crashes the app on upgrade. Therefore:
 
-- Não altere `mobile/schemas/**/1.json`: ele descreve o banco que está nos aparelhos.
-- Ao mudar uma entidade, incremente `version` em `TreinoDatabase`, escreva a `Migration`, teste-a a
-  partir do schema anterior com dados e versione o novo JSON gerado.
-- Não use `fallbackToDestructiveMigration`: ele apaga o histórico em vez de migrar.
+- Do not change `mobile/schemas/**/1.json`: it describes the database on users' devices.
+- When changing an entity, increment `version` in `TreinoDatabase`, write the `Migration`, test it from
+  the previous schema with data, and commit the newly generated JSON.
+- Do not use `fallbackToDestructiveMigration`: it erases the history instead of migrating it.
 
-## Convenções
+## Conventions
 
-- No `:wear`, use Wear Compose Material, não `androidx.compose.material3`: os componentes de celular não
-  são feitos para tela redonda e pequena.
-- Textos visíveis em PT-BR natural, em `res/values/strings.xml`. O app é todo em português.
-- Fundo preto puro, para poupar bateria em telas AMOLED.
-- Os dados locais são a fonte da verdade, e o treino funciona sem rede. A única exceção é o envio de
-  backup por HTTP, opcional.
-- Versões ficam em `gradle/libs.versions.toml` e formam um conjunto compatível: atualize-as juntas. O
-  AGP 8.7.x não funciona com Gradle 9.
+- In `:wear`, use Wear Compose Material, not `androidx.compose.material3`: phone components are not
+  designed for small round screens.
+- User-facing text is natural Brazilian Portuguese and lives in `res/values/strings.xml`. The app has no
+  other language.
+- Use a pure black background to save battery on AMOLED screens.
+- Local data is the source of truth, and workouts work without a network. The only exception is the
+  optional backup upload over HTTP.
+- Versions live in `gradle/libs.versions.toml` and form a compatible set: update them together. AGP 8.7.x
+  does not work with Gradle 9.

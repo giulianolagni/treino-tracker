@@ -9,6 +9,7 @@ keystore.properties
 
 # Configuração local da máquina
 local.properties
+.claude/settings.local.json
 
 # Gradle / Kotlin
 .gradle/
