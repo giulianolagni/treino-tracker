@@ -38,6 +38,17 @@ entre os apps em dispositivos reais, e a falha é silenciosa: o projeto compila 
   protocolo, em `SharedConstants.kt`.
   Mudanças incompatíveis no formato das mensagens incrementam `PROTOCOL_VERSION`.
 
+## Banco de dados (Room)
+
+A v1.0.0 já está instalada com o schema 1, e o celular guarda a única cópia do histórico
+(`allowBackup="false"`). Uma mudança de entidade sem migração passa nos testes, que criam o banco do
+zero, e derruba o app na atualização. Por isso:
+
+- Não altere `mobile/schemas/**/1.json`: ele descreve o banco que está nos aparelhos.
+- Ao mudar uma entidade, incremente `version` em `TreinoDatabase`, escreva a `Migration`, teste-a a
+  partir do schema anterior com dados e versione o novo JSON gerado.
+- Não use `fallbackToDestructiveMigration`: ele apaga o histórico em vez de migrar.
+
 ## Convenções de código
 
 - **Kotlin idiomático**: `val` por padrão, `data class`/`sealed interface` para modelos e estados,
