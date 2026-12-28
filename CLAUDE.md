@@ -63,3 +63,20 @@ from scratch, and crashes the app on upgrade. Therefore:
   optional backup upload over HTTP.
 - Versions live in `gradle/libs.versions.toml` and form a compatible set: update them together. AGP 8.7.x
   does not work with Gradle 9.
+
+## Git & Commits
+
+- Write commit messages, PR titles and descriptions, and documentation in English, using Conventional
+  Commits (`feat:`, `fix:`, `chore:`, `ci:`, `docs:`, `refactor:`, `test:`).
+- This applies going forward: never rewrite existing history to translate old commits.
+- Never add `Co-Authored-By` trailers or AI tool footers.
+
+## Autonomous Delivery
+
+- Complete tasks end-to-end on a feature branch: run local checks, commit, push, open a PR
+  (`gh pr create`), wait for CI (`gh pr checks --watch`), merge once it is green
+  (`gh pr merge --merge --delete-branch`), then sync local `main`
+  (`git switch main && git pull origin main`).
+- Do not hand the user a list of `!` shell commands for routine git, PR, merge or release steps that
+  `.claude/settings.json` allows. Stop and ask only when CI still fails after fix attempts, a destructive
+  operation is genuinely needed, or an explicit safety rule blocks the action.
